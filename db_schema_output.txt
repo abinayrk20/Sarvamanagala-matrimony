@@ -1,0 +1,263 @@
+Total tables: 19
+
+=== admin_users ===
+CREATE TABLE admin_users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        email TEXT UNIQUE NOT NULL,
+        name TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        salt TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'admin',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+
+=== sqlite_sequence ===
+CREATE TABLE sqlite_sequence(name,seq)
+
+=== sessions ===
+CREATE TABLE sessions (
+        token TEXT PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        email TEXT NOT NULL,
+        role TEXT NOT NULL,
+        expires_at TIMESTAMP NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+
+=== profiles ===
+CREATE TABLE profiles (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        gender TEXT NOT NULL,
+        age INTEGER NOT NULL,
+        height TEXT,
+        religion TEXT DEFAULT 'Hindu',
+        caste TEXT NOT NULL,
+        subcaste TEXT,
+        mother_tongue TEXT DEFAULT 'Tamil',
+        district TEXT NOT NULL,
+        city TEXT,
+        address TEXT,
+        education TEXT,
+        occupation TEXT,
+        income TEXT,
+        marital_status TEXT DEFAULT 'Never Married',
+        photo_url TEXT,
+        rasi TEXT,
+        nakshatra TEXT,
+        lagnam TEXT,
+        birth_date TEXT,
+        birth_time TEXT,
+        birth_place TEXT,
+        dosham TEXT,
+        jathagam_doc TEXT,
+        partner_pref TEXT,
+        is_approved INTEGER DEFAULT 1,
+        status TEXT DEFAULT 'approved',
+        payment_status TEXT DEFAULT 'Paid (₹2,000)',
+        reg_date TEXT,
+        compatibility INTEGER DEFAULT 90,
+        notes TEXT
+    , user_id TEXT, phone TEXT, email TEXT, completion_percentage INTEGER DEFAULT 85, is_hidden INTEGER DEFAULT 0)
+
+=== payments ===
+CREATE TABLE payments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        profile_id TEXT NOT NULL,
+        profile_name TEXT NOT NULL,
+        payment_type TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'Completed',
+        txn_id TEXT NOT NULL,
+        method TEXT NOT NULL,
+        date TEXT NOT NULL
+    )
+
+=== activity_logs ===
+CREATE TABLE activity_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        admin_email TEXT NOT NULL,
+        action TEXT NOT NULL,
+        target_id TEXT,
+        details TEXT,
+        ip_address TEXT,
+        timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+
+=== enquiries ===
+CREATE TABLE enquiries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        message TEXT,
+        district TEXT DEFAULT 'Kanchipuram',
+        status TEXT DEFAULT 'New',
+        date TEXT NOT NULL
+    , email TEXT, subject TEXT)
+
+=== users ===
+CREATE TABLE users (
+        id TEXT PRIMARY KEY,
+        email TEXT UNIQUE NOT NULL,
+        phone TEXT UNIQUE NOT NULL,
+        name TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        salt TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'user',
+        status TEXT NOT NULL DEFAULT 'pending', -- 'pending', 'active', 'suspended', 'deactivated'
+        email_verified INTEGER DEFAULT 0,
+        phone_verified INTEGER DEFAULT 0,
+        membership_plan TEXT DEFAULT 'Free',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    , membership_expiry TEXT)
+
+=== registration_payments ===
+CREATE TABLE registration_payments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        registration_id TEXT UNIQUE NOT NULL,
+        user_id TEXT,
+        profile_id TEXT,
+        applicant_name TEXT NOT NULL,
+        applicant_phone TEXT NOT NULL,
+        applicant_email TEXT NOT NULL,
+        amount INTEGER NOT NULL DEFAULT 2000,
+        payee_number TEXT NOT NULL DEFAULT '9942006877',
+        payee_name TEXT NOT NULL DEFAULT 'Sarvamangala Matrimony (GPay)',
+        payment_method TEXT NOT NULL DEFAULT 'Google Pay / UPI',
+        txn_ref TEXT,
+        status TEXT NOT NULL DEFAULT 'PENDING', -- 'PENDING', 'PAYMENT_SUBMITTED', 'PAID', 'FAILED', 'REFUNDED'
+        submitted_at TIMESTAMP,
+        verified_at TIMESTAMP,
+        verified_by TEXT,
+        notes TEXT,
+        receipt_number TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    , plan_id TEXT DEFAULT 'gold', plan_name TEXT DEFAULT 'Gold Plan')
+
+=== family_details ===
+CREATE TABLE family_details (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        profile_id TEXT UNIQUE NOT NULL,
+        father_name TEXT,
+        father_occupation TEXT,
+        mother_name TEXT,
+        mother_occupation TEXT,
+        brothers INTEGER DEFAULT 0,
+        sisters INTEGER DEFAULT 0,
+        family_type TEXT DEFAULT 'Nuclear',
+        family_values TEXT DEFAULT 'Traditional',
+        native_place TEXT,
+        family_wealth TEXT
+    )
+
+=== partner_preferences ===
+CREATE TABLE partner_preferences (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        profile_id TEXT UNIQUE NOT NULL,
+        age_from INTEGER DEFAULT 21,
+        age_to INTEGER DEFAULT 35,
+        height_from TEXT,
+        height_to TEXT,
+        marital_status TEXT DEFAULT 'Never Married',
+        caste TEXT DEFAULT 'Any',
+        education TEXT DEFAULT 'Any',
+        occupation TEXT DEFAULT 'Any',
+        district TEXT DEFAULT 'Any',
+        dosham_pref TEXT DEFAULT 'No Dosham'
+    )
+
+=== interests ===
+CREATE TABLE interests (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        sender_id TEXT NOT NULL,
+        receiver_id TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending', -- 'pending', 'accepted', 'declined', 'withdrawn'
+        message TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(sender_id, receiver_id)
+    )
+
+=== shortlists ===
+CREATE TABLE shortlists (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        profile_id TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(user_id, profile_id)
+    )
+
+=== contact_requests ===
+CREATE TABLE contact_requests (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        requester_id TEXT NOT NULL,
+        target_id TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending', -- 'pending', 'approved', 'rejected'
+        message TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(requester_id, target_id)
+    )
+
+=== notifications ===
+CREATE TABLE notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        message TEXT NOT NULL,
+        type TEXT DEFAULT 'info', -- 'interest', 'contact', 'verification', 'system'
+        is_read INTEGER DEFAULT 0,
+        link TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+
+=== membership_plans ===
+CREATE TABLE membership_plans (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        price INTEGER NOT NULL,
+        validity_days INTEGER NOT NULL,
+        contact_limit INTEGER NOT NULL,
+        features TEXT NOT NULL,
+        is_popular INTEGER DEFAULT 0
+    )
+
+=== profile_reports ===
+CREATE TABLE profile_reports (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        reporter_id TEXT,
+        reported_profile_id TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        details TEXT,
+        status TEXT DEFAULT 'pending', -- 'pending', 'reviewed', 'dismissed'
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+
+=== testimonials ===
+CREATE TABLE testimonials (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        couple_name TEXT NOT NULL,
+        district TEXT NOT NULL,
+        marriage_date TEXT NOT NULL,
+        story TEXT NOT NULL,
+        photo_url TEXT,
+        rating INTEGER DEFAULT 5,
+        is_approved INTEGER DEFAULT 1,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+
+=== user_memberships ===
+CREATE TABLE user_memberships (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        plan_id TEXT NOT NULL,
+        plan_name TEXT NOT NULL,
+        price INTEGER NOT NULL,
+        validity_days INTEGER NOT NULL,
+        status TEXT NOT NULL, -- 'active', 'pending_verification', 'expired', 'rejected'
+        start_date TEXT,
+        expiry_date TEXT,
+        payment_method TEXT,
+        txn_ref TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
